@@ -24,7 +24,7 @@ table{width:100%;min-width:920px;border-collapse:collapse;font-size:14px}th{back
 <p id="msg"></p></div>
 <div class="card"><h2>إدخال الأوزان</h2><div class="wrap"><table id="entry"><thead><tr><th>#</th><th>الوزن المدون (كجم)</th><th>قبل التفريغ (كجم)</th><th>بعد التفريغ (كجم)</th><th>الصافي (كجم)</th><th>الفرق (كجم)</th><th>ملاحظات</th></tr></thead><tbody></tbody></table></div></div>
 <div class="card"><h2>السجل المحفوظ</h2><div class="wrap"><table id="saved"><thead><tr><th>#</th><th>Date</th><th>Product</th><th>Batch</th><th>IBC</th><th>Labelled</th><th>Before</th><th>After</th><th>Net</th><th>Variance</th><th>Notes</th><th></th></tr></thead><tbody></tbody></table></div>
-<button class="red" onclick="clearAll()">مسح السجل كله</button><p class="sig">Eng Mohamed Anas</p></div>
+<button class="red" onclick="clearAll()">مسح السجل كله</button><button class="red" onclick="resetSite()">ريسيت الموقع كله</button><p class="sig">Eng Mohamed Anas</p></div>
 <script>
 let rows=[],saved=JSON.parse(localStorage.getItem('ibcSaved')||'[]');
 date.value=new Date().toISOString().slice(0,10);
@@ -36,6 +36,7 @@ function saveAll(){let add=rows.filter(r=>r.labelled!==''||r.before!==''||r.afte
 add.forEach(a=>{let i=saved.findIndex(r=>r.date===a.date&&r.product===a.product&&r.batch===a.batch&&r.serial===a.serial);if(i>=0)saved[i]=a;else saved.push(a)});localStorage.setItem('ibcSaved',JSON.stringify(saved));msg.textContent='تم حفظ '+add.length+' إدخال';renderSaved()}
 function renderSaved(){savedEl=document.querySelector('#saved tbody');savedEl.innerHTML=saved.map((r,i)=>`<tr><td>${i+1}</td><td>${r.date}</td><td>${r.product}</td><td>${r.batch}</td><td>${r.serial}</td><td>${r.labelled}</td><td>${r.before}</td><td>${r.after}</td><td class=tot>${r.net.toFixed(3)}</td><td class=tot>${(r.net-r.labelled).toFixed(3)}</td><td>${r.notes||''}</td><td><button class=red onclick="del(${i})">×</button></td></tr>`).join('')}
 function del(i){saved.splice(i,1);localStorage.setItem('ibcSaved',JSON.stringify(saved));renderSaved()}
+function resetSite(){if(confirm('ريسيت الموقع كله ومسح كل البيانات؟')){localStorage.clear();location.reload()}}
 function clearAll(){if(confirm('مسح السجل كله؟')){saved=[];localStorage.removeItem('ibcSaved');renderSaved()}}
 function download(name,content,type){let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([content],{type}));a.download=name;a.click()}
 function exportCSV(){let h='Date,Product Name,Batch No.,IBC No.,Labelled Weight (kg),Weight Before Discharge (kg),Weight After Discharge (kg),Net Weight (kg),Variance vs Labelled (kg),Notes\n';
